@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArtRevolt Gallery · art, worlds and research by Vasil Grancharov</title>
+  <meta name="description" content="Paintings, VR worlds and research notes by Vasil Grancharov: the gallery and blog of ArtRevolt." />
+  <link rel="alternate" type="application/rss+xml" title="ArtRevolt Blog" href="/feed.xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:ital,wght@0,100..900;1,100..900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/artrevolt-style.css">
+  <link rel="stylesheet" href="/css/gallery.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+  <div class="ar-nav-trigger" x-data @mouseenter="$dispatch('nav-open')" @touchstart.passive="$dispatch('nav-toggle')"></div>
+  <nav class="ar-nav"
+       x-data="{ open: false, atTop: true,
+         init() { this.atTop = window.scrollY < window.innerHeight * 0.08;
+           window.addEventListener('scroll', () => { this.atTop = window.scrollY < window.innerHeight * 0.08; if (this.atTop) this.open = false; }, { passive: true }); } }"
+       :class="{ 'is-open': open || atTop }"
+       @nav-open.window="if (!atTop) open = true" @nav-toggle.window="open = !open"
+       @mouseleave="if (!atTop) open = false" @keydown.escape.window="open = false">
+    <a href="/" class="ar-logo">Art<span class="accent">Revolt</span><span class="ar-logo-sub">Gallery</span></a>
+    <button class="ar-hamburger" @click="open = !open" :aria-expanded="open" aria-label="Toggle menu">
+      <div class="stripe stripe-1"></div><div class="stripe stripe-2"></div><div class="stripe stripe-3"></div>
+    </button>
+    <div class="ar-dropdown" x-show="open" x-transition @click.outside="open = false" style="display:none">
+      <ul class="ar-nav-links">
+        <li><a href="/" class="active">Gallery</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/agi.html">Art Gallery Interactive</a></li>
+        <li><a href="/canvas.html">Canvas</a></li>
+        <li><a href="https://artrevolt.nl/" class="ar-nav-external">Studio · artrevolt.nl &#8599;</a></li>
+        <li><a href="https://artrevolt.nl/Contacts.html">Contact</a></li>
+      </ul>
+      <div class="ar-dropdown-divider"></div>
+      <div class="ar-dropdown-social">
+        <a href="https://linkedin.com/in/vasil-grancharov" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/Art_Revolt" target="_blank" rel="noopener">X / Twitter</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="g-hero">
+    <img class="g-hero-img" src="https://artrevolt.nl/Projects/AGI/Banner.jpg" alt="Painted world from Art Gallery Interactive" />
+    <div class="g-hero-content">
+      <p class="g-eyebrow">// ArtRevolt Gallery</p>
+      <h1 class="g-title">Paintings, worlds &amp; research</h1>
+      <p class="g-lede">The digital home of my canvases, the VR worlds built from them, and research notes from what I'm building next. For client work, visit the studio at <a href="https://artrevolt.nl/" style="color:var(--accent-cyan)">artrevolt.nl</a>.</p>
+    </div>
+  </header>
+  <main class="g-wrap">
+    <section class="g-section">
+      <h2 class="g-h2">Latest research</h2>
+      <div class="g-cards">
+        <a class="g-card wide" href="/blog/bulgaria-in-3d-seamless-terrain.html">
+          <img src="/blog/img/aerial-textured.jpg" alt="Aerial view of the generated Bulgarian terrain in Unreal Engine" />
+          <div class="g-card-body">
+            <p class="g-card-kicker">// Research · Dec 2026</p>
+            <h3>Rebuilding Bulgaria in 3D, one seamless tile at a time</h3>
+            <p>How I turned real elevation data into Gaea terrain tiles that fit together like a jigsaw in Unreal Engine, and stay seamless when the next tile is added.</p>
+          </div>
+        </a>
+      </div>
+      <p style="margin-top:1.25rem"><a class="g-btn" href="/blog/">All posts →</a></p>
+    </section>
+    <section class="g-section">
+      <h2 class="g-h2">Gallery</h2>
+      <div class="g-cards">
+        <a class="g-card" href="/agi.html">
+          <img src="https://artrevolt.nl/Projects/AGI/OpeningShot.jpg" alt="Art Gallery Interactive VR experience" loading="lazy" />
+          <div class="g-card-body"><p class="g-card-kicker">// VR · XR · Unreal Engine</p><h3>Art Gallery Interactive</h3>
+          <p>Step inside my acrylic canvases: each painting becomes a world you can explore in VR.</p></div>
+        </a>
+        <a class="g-card" href="/canvas.html">
+          <img src="https://artrevolt.nl/icons/Banner.jpg" alt="Canvas collection" loading="lazy" />
+          <div class="g-card-body"><p class="g-card-kicker">// Painting · mixed media</p><h3>Canvas Collection</h3>
+          <p>The physical paintings, in daylight and under UV light.</p></div>
+        </a>
+      </div>
+    </section>
+  <section class="g-subscribe" id="subscribe">
+    <h2>Get new research in your inbox</h2>
+    <p>One email when a new post or research note goes up: terrain, VR, painting and the tools behind them. No spam, unsubscribe anytime.</p>
+    <form action="https://buttondown.com/api/emails/embed-subscribe/artrevolt" method="post" target="popupwindow"
+          onsubmit="window.open('https://buttondown.com/artrevolt', 'popupwindow')">
+      <label for="bd-email" style="position:absolute;left:-9999px">Email address</label>
+      <input type="email" name="email" id="bd-email" placeholder="your@email.com" required />
+      <input type="hidden" value="1" name="embed" />
+      <button type="submit" class="g-btn">Subscribe</button>
+    </form>
+    <p class="g-small">Newsletter by Buttondown · or follow the <a href="/feed.xml" style="color:var(--accent-cyan)">RSS feed</a></p>
+  </section>
+  </main>
+  <footer class="ar-footer">
+    <nav class="ar-footer-links" aria-label="More from ArtRevolt">
+      <a href="/blog/">Blog</a>
+      <a href="https://artrevolt.nl/">Studio &#8599;</a>
+      <a href="/blog/#subscribe" class="ar-footer-cta">Newsletter</a>
+    </nav>
+    <p class="ar-footer-copy">&copy; 2026 ArtRevolt · Vasil Grancharov &nbsp;·&nbsp; Enschede, Netherlands</p>
+  </footer>
+</body>
+</html>

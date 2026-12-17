@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rebuilding Bulgaria in 3D, one seamless tile at a time · ArtRevolt</title>
+  <meta name="description" content="Research notes: turning real elevation data into Gaea terrain tiles that snap together in Unreal Engine, and stay seamless when the next tile is added." />
+  <meta property="og:title" content="Rebuilding Bulgaria in 3D, one seamless tile at a time · ArtRevolt" />
+  <meta property="og:description" content="Research notes: turning real elevation data into Gaea terrain tiles that snap together in Unreal Engine, and stay seamless when the next tile is added." />
+  <meta property="og:image" content="https://artrevolt.gallery/blog/img/aerial-textured.jpg" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://artrevolt.gallery/blog/bulgaria-in-3d-seamless-terrain.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="alternate" type="application/rss+xml" title="ArtRevolt Blog" href="/feed.xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:ital,wght@0,100..900;1,100..900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/artrevolt-style.css">
+  <link rel="stylesheet" href="/css/gallery.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+  <div class="ar-nav-trigger" x-data @mouseenter="$dispatch('nav-open')" @touchstart.passive="$dispatch('nav-toggle')"></div>
+  <nav class="ar-nav"
+       x-data="{ open: false, atTop: true,
+         init() { this.atTop = window.scrollY < window.innerHeight * 0.08;
+           window.addEventListener('scroll', () => { this.atTop = window.scrollY < window.innerHeight * 0.08; if (this.atTop) this.open = false; }, { passive: true }); } }"
+       :class="{ 'is-open': open || atTop }"
+       @nav-open.window="if (!atTop) open = true" @nav-toggle.window="open = !open"
+       @mouseleave="if (!atTop) open = false" @keydown.escape.window="open = false">
+    <a href="/" class="ar-logo">Art<span class="accent">Revolt</span><span class="ar-logo-sub">Gallery</span></a>
+    <button class="ar-hamburger" @click="open = !open" :aria-expanded="open" aria-label="Toggle menu">
+      <div class="stripe stripe-1"></div><div class="stripe stripe-2"></div><div class="stripe stripe-3"></div>
+    </button>
+    <div class="ar-dropdown" x-show="open" x-transition @click.outside="open = false" style="display:none">
+      <ul class="ar-nav-links">
+        <li><a href="/">Gallery</a></li>
+        <li><a href="/blog/" class="active">Blog</a></li>
+        <li><a href="/agi.html">Art Gallery Interactive</a></li>
+        <li><a href="/canvas.html">Canvas</a></li>
+        <li><a href="https://artrevolt.nl/" class="ar-nav-external">Studio · artrevolt.nl &#8599;</a></li>
+        <li><a href="https://artrevolt.nl/Contacts.html">Contact</a></li>
+      </ul>
+      <div class="ar-dropdown-divider"></div>
+      <div class="ar-dropdown-social">
+        <a href="https://linkedin.com/in/vasil-grancharov" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/Art_Revolt" target="_blank" rel="noopener">X / Twitter</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="g-hero">
+    <img class="g-hero-img" src="img/ground-level-grass.jpg" alt="Ground-level view across a grassy valley on the generated Bulgarian terrain in Unreal Engine" />
+    <div class="g-hero-content">
+      <p class="g-eyebrow">// Research · Terrain · Unreal Engine</p>
+      <h1 class="g-title">Rebuilding Bulgaria in 3D, one seamless tile at a time</h1>
+      <p class="g-lede">How I turned real elevation data into Gaea terrain tiles that fit together like a jigsaw in Unreal Engine, and stay seamless when the next tile is added.</p>
+      <p class="g-meta">Vasil Grancharov · December 2026 · 8 min read</p>
+    </div>
+  </header>
+
+  <article class="post">
+    <p style="margin-top:2.5rem">I want to rebuild the terrain of my home country, Bulgaria, in 3D, starting with the mountains I know. That sounds like one giant heightmap, but it can't be. A country is far bigger than any single heightmap, and the tools that make terrain look real (Gaea's erosion, rivers and snow) work on one square at a time.</p>
+    <p>So the real question is a jigsaw question: can separately simulated squares fit together with no visible seam? And can a new square be added later without touching the ones that are already finished?</p>
+    <div class="tldr"><p><strong>Short answer: yes.</strong> Three tiles around Klisura, Bulgaria (an 18 × 6 km strip) now sit in Unreal Engine as one continuous landscape. The step at the seam went from 24.6 m to 0.26 m on average, and the third tile was added later without changing a single height in the first two.</p></div>
+
+    <div class="stats">
+      <div class="stat"><b>3</b><span>tiles · 18.4 × 6.1 km</span></div>
+      <div class="stat"><b>2 m</b><span>per pixel in Gaea</span></div>
+      <div class="stat"><b>0.26 m</b><span>average step at the seam (was 24.6 m)</span></div>
+      <div class="stat"><b>~2,900</b><span>tiles to cover Bulgaria</span></div>
+    </div>
+
+    <h2>The pipeline</h2>
+    <ol class="pipeline">
+      <li><b>Real elevation</b>Copernicus 30 m elevation data, via OpenTopography.</li>
+      <li><b>Metric grid</b>Square tiles on one map grid, each with a 1 km margin and height anchors.</li>
+      <li><b>Gaea</b>Erosion, rivers, snow and colour per tile, plus an anchor gate before export.</li>
+      <li><b>Calibrate</b>The anchors turn every exported value back into exact metres.</li>
+      <li><b>Blend · lock</b>1 km crossfade between tiles; new tiles lock onto finished ones.</li>
+      <li><b>Unreal</b>Separate landscapes, or one streamed World Partition landscape.</li>
+    </ol>
+
+    <h2>1 · A grid that stays square</h2>
+    <p>The elevation data comes in latitude and longitude. At Bulgaria's latitude one pixel is about 23 × 31 m, so a box that is square in degrees is not square on the ground. My first exports came out rectangular and refused to line up in Gaea. Everything now gets reprojected onto one metric map grid (UTM zone 35N), where a metre is a metre in every direction.</p>
+    <p>Each tile has a <strong>6,144 m core</strong>, the part that ends up in Unreal, plus a <strong>1,024 m margin</strong> on every side. Gaea therefore sees 8,192 m at 2 m per pixel, a 4,096 px input, and neighbouring tiles overlap by 2 km.</p>
+    <figure class="narrow">
+      <svg viewBox="0 0 800 470" role="img" aria-labelledby="gridt griddesc" xmlns="http://www.w3.org/2000/svg" style="background:#0d1526">
+  <title id="gridt">Two neighbouring tiles on the grid</title>
+  <desc id="griddesc">Each tile is 8,192 m wide: a 6,144 m core with a 1,024 m margin on every side. Neighbours overlap by 2,048 m, and a 1 km crossfade is centred on the shared core edge.</desc>
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#7a8cb0" stroke-width="1.2" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <!-- tile A: x 40..400, y 40..400 ; core inset 45 -->
+  <rect x="40" y="40" width="360" height="360" fill="url(#hatch)" stroke="#338ced" stroke-width="2"/>
+  <rect x="85" y="85" width="270" height="270" fill="#338ced" fill-opacity="0.22" stroke="#338ced" stroke-width="2"/>
+  <!-- tile B: x 310..670 -->
+  <rect x="310" y="40" width="360" height="360" fill="url(#hatch)" stroke="#e76624" stroke-width="2"/>
+  <rect x="355" y="85" width="270" height="270" fill="#e76624" fill-opacity="0.22" stroke="#e76624" stroke-width="2"/>
+  <!-- blend band -->
+  <rect x="333" y="85" width="44" height="270" fill="#e8eeff" fill-opacity="0.18"/>
+  <line x1="355" y1="70" x2="355" y2="372" stroke="#e8eeff" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <g font-family="Share Tech Mono, monospace" font-size="15" fill="#e8eeff">
+    <text x="220" y="225" text-anchor="middle">TILE A · core</text>
+    <text x="220" y="245" text-anchor="middle" fill="#7a8cb0">6,144 m → Unreal</text>
+    <text x="490" y="225" text-anchor="middle">TILE B · core</text>
+    <text x="490" y="245" text-anchor="middle" fill="#7a8cb0">6,144 m → Unreal</text>
+    <text x="62" y="30" fill="#7a8cb0">margin 1,024 m (Gaea only, cut away)</text>
+  </g>
+  <!-- dimension lines -->
+  <g font-family="Share Tech Mono, monospace" font-size="14" fill="#7a8cb0" stroke="#7a8cb0">
+    <line x1="40" y1="420" x2="400" y2="420"/><line x1="40" y1="414" x2="40" y2="426"/><line x1="400" y1="414" x2="400" y2="426"/>
+    <text x="220" y="440" text-anchor="middle" stroke="none">8,192 m · 4,096 px Gaea input (2 m/px)</text>
+    <line x1="310" y1="452" x2="400" y2="452"/><line x1="310" y1="446" x2="310" y2="458"/><line x1="400" y1="446" x2="400" y2="458"/>
+    <text x="410" y="457" stroke="none">overlap 2,048 m</text>
+    <text x="690" y="215" stroke="none" fill="#e8eeff">shared</text>
+    <text x="690" y="233" stroke="none" fill="#e8eeff">core edge</text>
+    <text x="690" y="251" stroke="none">+ 1 km</text>
+    <text x="690" y="269" stroke="none">crossfade</text>
+    <line x1="684" y1="236" x2="380" y2="236" stroke-dasharray="2 4"/>
+  </g>
+</svg>
+      <figcaption>Two neighbouring tiles. Gaea simulates the whole square; only the core reaches Unreal. Erosion and rivers behave strangely near an image edge, and in my graph that effect fades within about 250 m, so a 1 km margin keeps it well away from anything that survives.</figcaption>
+    </figure>
+
+    <h2>2 · Gaea quietly rescales every tile</h2>
+    <p>The first surprise: Gaea stretches every imported heightmap to its own lowest and highest point, and other steps in a graph can change the scale too. A tile with a tall mountain and a tile without one end up on different scales, so their heights can never meet. In one test, adding a few pixels in a corner shifted an entire tile by about 21 m.</p>
+    <p>The fix has two parts:</p>
+    <ul>
+      <li><strong>One fixed height range for the whole world.</strong> Every 16-bit file means the same thing: 0 is 0 m and 65,535 is 3,000 m, enough for Musala, Bulgaria's highest peak at 2,925 m.</li>
+      <li><strong>Anchor pixels.</strong> Every input gets a tiny black block and a white block in its corner, so Gaea's stretch has nothing left to stretch. Erosion wears those blocks away, so I added a small gate at the end of the graph that writes them back right before export: a Subtract with Clamp forces the black block to exactly 0, and a masked Blend forces the white block to exactly 1.</li>
+    </ul>
+    <p>The anchors immediately paid off: they exposed a Shaper node hidden inside my input that was bending the height curve by about 20%. With it removed, an export straight from the input matches the real elevation within <strong>0.16 m</strong> on average. Now every number Gaea exports has a known meaning in metres, and each build reports how much my graph changed the terrain. That came out at +2 to +11 m on average: sediment filling the valleys, and erosion taking 30 m off the peaks.</p>
+
+    <h2>3 · A margin alone isn't enough</h2>
+    <p>I expected the 1 km margin to solve seams on its own. It doesn't. Even after calibration, two separate Gaea runs of the same ground disagree across the <em>entire</em> overlap: about 25 m apart on average, with an offset that drifts from +5 m to −60 m across the overlap. Each simulation makes its own decisions about where material goes.</p>
+    <figure>
+      <img src="img/overlap-disagreement.png" alt="Line chart: across the 2 km overlap the average gap between two Gaea runs stays around 20 to 40 metres, and their average offset drifts from about +5 m to −60 m." loading="lazy" />
+      <figcaption>Height difference between the West and East Gaea runs, measured across their 2 km overlap. A hard cut anywhere in that zone leaves a step.</figcaption>
+    </figure>
+    <p>So the tiles are blended: across a 1 km band centred on the shared core edge, each tile's weight fades smoothly from 1 to 0 while its neighbour's rises. The weights always add up to exactly one, so nothing gets lifted or dropped.</p>
+    <table>
+      <thead><tr><th>Seam between West and East</th><th>Average step</th><th>Largest step</th></tr></thead>
+      <tbody>
+        <tr><td>Hard cut at the core edge</td><td>24.6 m</td><td>89.6 m</td></tr>
+        <tr><td>1 km crossfade</td><td><strong>0.26 m</strong></td><td><strong>1.09 m</strong></td></tr>
+        <tr><td><em>Normal terrain, any two neighbouring points (99%)</em></td><td colspan="2"><em>under 1.56 m</em></td></tr>
+      </tbody>
+    </table>
+    <figure>
+      <img src="img/hard-cut-vs-crossfade.jpg" alt="Two hillshaded views of the same terrain. Top: a hard cut with a visible vertical seam and a broken river. Bottom: the crossfaded version with no visible seam." loading="lazy" />
+      <figcaption>Top: the two Gaea runs cut hard at the shared edge; the seam and a broken river are obvious. Bottom: the same data crossfaded over 1 km. The step left at the seam is smaller than the normal difference between neighbouring points.</figcaption>
+    </figure>
+
+    <h2>4 · The jigsaw test: adding a tile later</h2>
+    <p>Blending works when tiles are built together. But a country gets built over months, and finished landscapes shouldn't change every time a neighbour arrives. So new tiles <strong>lock</strong> onto existing ones:</p>
+    <ul>
+      <li>The new tile copies the existing landscape's edge row exactly, point for point.</li>
+      <li>Inside its own core, it blends from its neighbour's Gaea result into its own over 768 m.</li>
+      <li>The existing landscape files are never touched.</li>
+    </ul>
+    <p>The third tile, east of the first two, was added this way. Its edge matches the existing landscape bit for bit. Across the seam, the slope changes by about 10 cm per 2 m step, against about 5 cm anywhere else in the terrain.</p>
+    <figure>
+      <img src="img/three-tiles-hillshade.jpg" alt="Hillshade of three tiles side by side, about 18 by 6 kilometres, with no visible boundaries." loading="lazy" />
+      <figcaption>All three tiles: the first two blended, the third locked on afterwards. The third tile starts two-thirds of the way across. Rivers and ridges run straight through.</figcaption>
+    </figure>
+    <figure class="narrow">
+      <img src="img/locked-seam-closeup.jpg" alt="Close-up hillshade with a thin red line marking the locked seam; terrain continues smoothly across it." loading="lazy" />
+      <figcaption>Close-up of the locked seam (red line).</figcaption>
+    </figure>
+
+    <h2>5 · In Unreal Engine</h2>
+    <p>The same tiles can go into Unreal in two ways:</p>
+    <ul>
+      <li><strong>Separate landscape actors</strong>, each placed at a computed offset. This proves the jigsaw: drop in the next piece and nothing else changes.</li>
+      <li><strong>One World Partition landscape</strong>, imported as a tiled heightmap (<code>Klisura_x0_y0</code>, <code>x1_y0</code>, …). Unreal streams it in pieces, and it can be sculpted and painted freely across the old seams. This is the route for scaling up.</li>
+    </ul>
+    <figure>
+      <img src="img/graybox-seam-wide.jpg" alt="Grey checkerboard landscape in Unreal Engine stretching to distant mountains, crossing a tile boundary invisibly." loading="lazy" />
+      <figcaption>Graybox in Unreal. A tile boundary runs through this view; the checker pattern makes any step obvious, and there isn't one.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/graybox-seam-close.jpg" alt="Closer graybox view of rolling terrain with a checker material." loading="lazy" />
+      <figcaption>Closer to the ground on the same boundary.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/overview-untextured.jpg" alt="Aerial view of the full 18 kilometre landscape without textures." loading="lazy" />
+      <figcaption>The full strip from above, untextured.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/cartography-over-terrain.jpg" alt="Top-down map texture with rivers and green valleys over shaded relief." loading="lazy" />
+      <figcaption>Gaea's cartography output, cropped and blended per tile exactly like the heights, so the colour map has no seams either.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/aerial-textured.jpg" alt="Aerial view of the textured landscape with snowy ridges, green valleys and a distant peak." loading="lazy" />
+      <figcaption>Textured graybox with a quick material pass.</figcaption>
+    </figure>
+
+    <h2>What's next</h2>
+    <p>At this tile size, Bulgaria is roughly 2,900 tiles. Not every one will be hand-detailed: the plan is the terrain of the whole country, with selected places worked out in detail. Next up are Rila and Pirin, with Musala (2,925 m) and Vihren (2,914 m). They sit just west of the map zone my grid uses, but distances stretch by only about 0.05% there, so the same grid carries on.</p>
+    <p>And the mountains have a purpose: a VR ski experience on real Bulgarian slopes, which you'll be able to enter from a painted canvas. More on that soon.</p>
+
+      <section class="g-subscribe" id="subscribe">
+    <h2>Follow the build</h2>
+    <p>I'll send one email when the next tile, test or breakdown is up. No spam, unsubscribe anytime.</p>
+    <form action="https://buttondown.com/api/emails/embed-subscribe/artrevolt" method="post" target="popupwindow"
+          onsubmit="window.open('https://buttondown.com/artrevolt', 'popupwindow')">
+      <label for="bd-email" style="position:absolute;left:-9999px">Email address</label>
+      <input type="email" name="email" id="bd-email" placeholder="your@email.com" required />
+      <input type="hidden" value="1" name="embed" />
+      <button type="submit" class="g-btn">Subscribe</button>
+    </form>
+    <p class="g-small">Newsletter by Buttondown · or follow the <a href="/feed.xml" style="color:var(--accent-cyan)">RSS feed</a></p>
+  </section>
+
+
+    <div class="credits">
+      <h3>How this was made</h3>
+      <p>The Gaea graph, the anchor gate, the Unreal setup, the tests and the design decisions are mine. The Python tool that reprojects, calibrates, blends and cuts the tiles was written with AI assistance (Claude), working from my tests and requirements; I run it with one click per build. Tools: Gaea, Unreal Engine 5.6, Python.</p>
+      <p>Elevation data: Copernicus DEM GLO-30 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Accessed through <a href="https://opentopography.org/">OpenTopography</a>.</p>
+    </div>
+    <p style="margin:2.5rem 0 4rem"><a href="/blog/">&larr; All posts</a></p>
+  </article>
+  <footer class="ar-footer">
+    <nav class="ar-footer-links" aria-label="More from ArtRevolt">
+      <a href="/blog/">Blog</a>
+      <a href="https://artrevolt.nl/">Studio &#8599;</a>
+      <a href="/blog/#subscribe" class="ar-footer-cta">Newsletter</a>
+    </nav>
+    <p class="ar-footer-copy">&copy; 2026 ArtRevolt · Vasil Grancharov &nbsp;·&nbsp; Enschede, Netherlands</p>
+  </footer>
+</body>
+</html>

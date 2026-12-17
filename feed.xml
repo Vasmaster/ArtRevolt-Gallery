@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>ArtRevolt Blog</title>
+    <link>https://artrevolt.gallery/blog/</link>
+    <atom:link href="https://artrevolt.gallery/feed.xml" rel="self" type="application/rss+xml" />
+    <description>Research notes and breakdowns by Vasil Grancharov: terrain, VR, painting and the tools behind them.</description>
+    <language>en</language>
+    <!-- Newest item first. Add one <item> per new post. -->
+    <item>
+      <title>Rebuilding Bulgaria in 3D, one seamless tile at a time</title>
+      <link>https://artrevolt.gallery/blog/bulgaria-in-3d-seamless-terrain.html</link>
+      <guid isPermaLink="true">https://artrevolt.gallery/blog/bulgaria-in-3d-seamless-terrain.html</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 +0100</pubDate>
+      <description>How I turned real elevation data into Gaea terrain tiles that fit together like a jigsaw in Unreal Engine, and stay seamless when the next tile is added.</description>
+    </item>
+  </channel>
+</rss>
