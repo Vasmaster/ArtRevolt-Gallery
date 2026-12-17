@@ -33,8 +33,8 @@
 .g-subscribe h2 { font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 0.4rem; letter-spacing: 0.05em; }
 .g-subscribe p { color: var(--text-muted); margin: 0 0 1.25rem; line-height: 1.6; }
 .g-subscribe form { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.g-subscribe input[type=email] { flex: 1 1 260px; background: var(--bg-card); border: 1px solid var(--border-dim); color: var(--text-primary); font-family: var(--font-body); font-size: 1rem; padding: 0.75rem 1rem; outline: none; }
-.g-subscribe input[type=email]:focus { border-color: var(--accent-cyan); box-shadow: 0 0 0 1px var(--accent-cyan); }
+.g-subscribe input[type=email], .g-subscribe input[type=text] { flex: 1 1 260px; background: var(--bg-card); border: 1px solid var(--border-dim); color: var(--text-primary); font-family: var(--font-body); font-size: 1rem; padding: 0.75rem 1rem; outline: none; }
+.g-subscribe input[type=email]:focus, .g-subscribe input[type=text]:focus { border-color: var(--accent-cyan); box-shadow: 0 0 0 1px var(--accent-cyan); }
 .g-btn { font-family: var(--font-display); font-size: 0.9rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--bg-void); background: var(--accent-cyan); border: none; padding: 0.75rem 1.5rem; cursor: pointer; text-decoration: none; display: inline-block; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
 .g-btn:hover { background: var(--accent-green); }
 .g-small { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); margin-top: 0.75rem; letter-spacing: 0.04em; }

@@ -1,0 +1,11 @@
+/* Shown only when a person opens feed.xml in a browser. Feed readers ignore it. */
+rss { display: block; background: #050810; color: #e8eeff; font-family: system-ui, sans-serif; padding: 3rem 1.5rem; min-height: 100vh; }
+channel { display: block; max-width: 760px; margin: 0 auto; }
+channel::before { content: "This is the ArtRevolt RSS feed. Copy this page's address into a feed reader to follow new posts, or visit artrevolt.gallery/rss.html."; display: block; background: #0d1526; border-left: 3px solid #00e5ff; padding: 1rem 1.25rem; margin-bottom: 2rem; color: #7a8cb0; line-height: 1.6; }
+channel > title { display: block; font-size: 2.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+channel > description { display: block; color: #7a8cb0; margin-bottom: 2rem; line-height: 1.6; }
+channel > link, channel > language, item > link, item > guid { display: none; }
+item { display: block; background: #0f1830; border: 1px solid rgba(0,229,255,0.15); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+item > title { display: block; font-size: 1.3rem; font-weight: 600; color: #00e5ff; margin-bottom: 0.4rem; }
+item > pubDate { display: block; font-family: monospace; font-size: 0.8rem; color: #7a8cb0; margin-bottom: 0.6rem; }
+item > description { display: block; line-height: 1.6; color: #cfd8ee; }
