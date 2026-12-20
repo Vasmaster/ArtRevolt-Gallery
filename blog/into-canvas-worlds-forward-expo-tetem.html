@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Into Canvas Worlds: what 46 visitors taught me at Forward Expo · ArtRevolt</title>
+  <meta name="description" content="Three days of Art Gallery Interactive at Forward Expo @ Tetem, Enschede: 46 people flew into my paintings with their bare hands. What changed since the first show, and what I fixed between visitors." />
+  <meta property="og:title" content="Into Canvas Worlds: what 46 visitors taught me at Forward Expo · ArtRevolt" />
+  <meta property="og:description" content="Three days of Art Gallery Interactive at Forward Expo @ Tetem, Enschede: 46 people flew into my paintings with their bare hands. What changed since the first show, and what I fixed between visitors." />
+  <meta property="og:image" content="https://artrevolt.gallery/blog/img/tetem-flying-woc.jpg" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://artrevolt.gallery/blog/into-canvas-worlds-forward-expo-tetem.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="alternate" type="application/rss+xml" title="ArtRevolt Blog" href="/feed.xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:ital,wght@0,100..900;1,100..900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/artrevolt-style.css">
+  <link rel="stylesheet" href="/css/gallery.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+  <div class="ar-nav-trigger" x-data @mouseenter="$dispatch('nav-open')" @touchstart.passive="$dispatch('nav-toggle')"></div>
+  <nav class="ar-nav"
+       x-data="{ open: false, atTop: true,
+         init() { this.atTop = window.scrollY < window.innerHeight * 0.08;
+           window.addEventListener('scroll', () => { this.atTop = window.scrollY < window.innerHeight * 0.08; if (this.atTop) this.open = false; }, { passive: true }); } }"
+       :class="{ 'is-open': open || atTop }"
+       @nav-open.window="if (!atTop) open = true" @nav-toggle.window="open = !open"
+       @mouseleave="if (!atTop) open = false" @keydown.escape.window="open = false">
+    <a href="/" class="ar-logo">Art<span class="accent">Revolt</span><span class="ar-logo-sub">Gallery</span></a>
+    <button class="ar-hamburger" @click="open = !open" :aria-expanded="open" aria-label="Toggle menu">
+      <div class="stripe stripe-1"></div><div class="stripe stripe-2"></div><div class="stripe stripe-3"></div>
+    </button>
+    <div class="ar-dropdown" x-show="open" x-transition @click.outside="open = false" style="display:none">
+      <ul class="ar-nav-links">
+        <li><a href="/">Gallery</a></li>
+        <li><a href="/blog/" class="active">Blog</a></li>
+        <li><a href="/agi.html">Art Gallery Interactive</a></li>
+        <li><a href="/canvas.html">Canvas</a></li>
+        <li><a href="https://artrevolt.nl/" class="ar-nav-external">Studio · artrevolt.nl &#8599;</a></li>
+        <li><a href="https://artrevolt.nl/Contacts.html">Contact</a></li>
+      </ul>
+      <div class="ar-dropdown-divider"></div>
+      <div class="ar-dropdown-social">
+        <a href="https://linkedin.com/in/vasil-grancharov" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com/Art_Revolt" target="_blank" rel="noopener">X / Twitter</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="g-hero">
+    <img class="g-hero-img" src="img/tetem-flying-woc.jpg" alt="A visitor in a VR headset with both arms stretched out, flying through a painted world shown on the screen beside him" />
+    <div class="g-hero-content">
+      <p class="g-eyebrow">// Exhibition · VR · Unreal Engine</p>
+      <h1 class="g-title">Into Canvas Worlds: what 46 visitors taught me at Forward Expo</h1>
+      <p class="g-lede">For three days at Forward Expo @ Tetem in Enschede, people stepped inside my acrylic paintings with no controllers, only their hands. Here is what changed since the first show, what went wrong on day one, and what I fixed overnight.</p>
+      <p class="g-meta">Vasil Grancharov · December 2026 · 7 min read</p>
+    </div>
+  </header>
+
+  <article class="post">
+    <p style="margin-top:2.5rem">Art Gallery Interactive starts with a canvas I paint by hand. I unwrap the painting into a 360° sky, then grow land, water, light and creatures inside it in Unreal Engine. You put on a headset, and you're inside the painting.</p>
+    <p>From 27 to 29 November it ran at <strong>Forward Expo @ Tetem</strong>, in the Meet 2 room in Enschede, under the title <em>Into Canvas Worlds</em>. It was the second public showing. The first, on 13 October, was a good test. People loved it, but it also showed me exactly where they got stuck.</p>
+    <div class="tldr"><p><strong>In short:</strong> 46 visitors over three days, from children to adults, and three painted worlds instead of one. I rebuilt the hand controls around what October's visitors struggled with. Day one turned up five new problems. All five were fixed that night, so visitors on days two and three got a better build.</p></div>
+
+    <div class="stats">
+      <div class="stat"><b>46</b><span>visitors over 3 days</span></div>
+      <div class="stat"><b>3</b><span>canvas worlds</span></div>
+      <div class="stat"><b>0</b><span>controllers, hands only</span></div>
+      <div class="stat"><b>5</b><span>day-one issues, fixed overnight</span></div>
+    </div>
+
+    <figure>
+      <div class="pair">
+        <img src="img/tetem-poster-stand.jpg" alt="The Art Gallery Interactive poster on a stand in the Tetem hallway" loading="lazy" />
+        <img src="img/tetem-room-canvases.jpg" alt="The Meet 2 room: painted canvases on tables and an easel, and a visitor seated in a headset" loading="lazy" />
+      </div>
+      <figcaption>The poster in the Tetem hallway, and the room, with the physical canvases next to the headset area.</figcaption>
+    </figure>
+
+    <h2>From canvas to world</h2>
+    <ol class="pipeline">
+      <li><b>Painted by hand</b>An original acrylic canvas, often with UV-reactive paint.</li>
+      <li><b>Unwrapped to 360°</b>The painting becomes the sky all around you.</li>
+      <li><b>Grown into a world</b>Land, water, light and creatures, built in Unreal Engine.</li>
+      <li><b>You step inside</b>Meta Quest hand tracking. Your hands are the controllers.</li>
+    </ol>
+    <figure class="narrow portrait">
+      <img src="img/tetem-btc-canvas-uv.jpg" alt="A painted solar-system canvas glowing under UV light" loading="lazy" />
+      <figcaption>The canvas behind <em>Beyond the Consciousness</em>, under UV light at the expo.</figcaption>
+    </figure>
+
+    <h2>What October's visitors taught me</h2>
+    <p>At the first expo I watched every session and wrote down where people got stuck. Four problems came up again and again, and they set the plan for Tetem.</p>
+    <ul class="fixes">
+      <li><span>The wrist menu didn't open when people looked at their wrist. This was the most common complaint.</span>
+          <span>The virtual hands now follow the <strong>real wrist</strong>. Over Meta Link, Unreal didn't receive the wrist joint at all, so the hands were placed from Meta's pointing ray instead. I patched the Meta XR plugin to pass the real wrist through.</span></li>
+      <li><span>To fly down, people pointed both hands down, and that stopped the flight.</span>
+          <span>A new, simpler scheme. <strong>Stretch both arms out</strong> to fly where you look, <strong>pinch</strong> to drift slowly, and <strong>tilt your hands like wings</strong> to turn. Looking down takes you down.</span></li>
+      <li><span>The tutorial's fly and turn steps were hard to pass, especially "fly faster and slower".</span>
+          <span>That step is gone. You discover speed on your own. The lesson now teaches one gesture at a time.</span></li>
+      <li><span>Arms come in all sizes. What worked for an adult didn't work for a child.</span>
+          <span>A new first step: <strong>choose your arm length</strong> (small, medium or large) by touching one of three lights. Flight adapts to your body.</span></li>
+    </ul>
+    <p>Tetem also brought <strong>visitor login</strong>. You pick a colour and an animal ("Violet Fox"), get a number, and set a four-digit PIN on a big keypad. There's no typing in VR and no real names stored, but your progress is saved for next time.</p>
+    <figure>
+      <div class="pair">
+        <img src="img/tetem-arm-length.jpg" alt="The screen shows the arm-length step with three glowing lights; a visitor stands in front of it in a headset" loading="lazy" />
+        <img src="img/tetem-login.jpg" alt="The screen shows the login step asking the visitor to choose an animal; a visitor in a headset picks one" loading="lazy" />
+      </div>
+      <figcaption>Choosing an arm length, the first step of the tutorial, and logging in by colour, animal and PIN.</figcaption>
+    </figure>
+
+    <h2>Three worlds</h2>
+    <h3>Worlds of Color</h3>
+    <p>The first and largest world. You pass through gates, and each one changes the land: dunes, lava, deep water with fish schools and a circling shark, and sunken ruins. The captures below are from the expo build, recorded in the headset.</p>
+    <figure>
+      <div class="yt-grid two">
+      <div class="yt-item">
+        <div class="yt"><button type="button" data-yt="TESEltaF1Ys" aria-label="Play video: Worlds of Color, Part 1 · Arm-length setup, the flight lesson, and the first gate into the painting">
+          <img src="https://i.ytimg.com/vi/TESEltaF1Ys/hqdefault.jpg" alt="" loading="lazy" /></button></div>
+        <p>Part 1 · Arm-length setup, the flight lesson, and the first gate into the painting</p>
+      </div>
+      <div class="yt-item">
+        <div class="yt"><button type="button" data-yt="5xs20IjvO_8" aria-label="Play video: Worlds of Color, Part 2 · Through a gate: lava rocks, then open water">
+          <img src="https://i.ytimg.com/vi/5xs20IjvO_8/hqdefault.jpg" alt="" loading="lazy" /></button></div>
+        <p>Part 2 · Through a gate: lava rocks, then open water</p>
+      </div>
+      <div class="yt-item">
+        <div class="yt"><button type="button" data-yt="OJsgD0H2QKU" aria-label="Play video: Worlds of Color, Part 3 · Deep water: fish schools and coral">
+          <img src="https://i.ytimg.com/vi/OJsgD0H2QKU/hqdefault.jpg" alt="" loading="lazy" /></button></div>
+        <p>Part 3 · Deep water: fish schools and coral</p>
+      </div>
+      <div class="yt-item">
+        <div class="yt"><button type="button" data-yt="xVyvAvtCx_M" aria-label="Play video: Worlds of Color, Part 4 · Sunken columns and ruins">
+          <img src="https://i.ytimg.com/vi/xVyvAvtCx_M/hqdefault.jpg" alt="" loading="lazy" /></button></div>
+        <p>Part 4 · Sunken columns and ruins</p>
+      </div>
+    </div>
+      <figcaption>Worlds of Color, gameplay captured in the headset. Videos play from YouTube.</figcaption>
+    </figure>
+    <figure>
+      <div class="pair">
+        <img src="img/tetem-woc-arms-out.jpg" alt="A young visitor with both arms stretched forward, flying over green land shown on the screen" loading="lazy" />
+        <img src="img/tetem-woc-dunes.jpg" alt="A young visitor in a headset; the screen shows sand dunes and a tree" loading="lazy" />
+      </div>
+      <figcaption>Both arms out means full-speed flight. The dunes are one of the lands behind the gates.</figcaption>
+    </figure>
+
+    <h3>Loop of Life</h3>
+    <p>The second world asks questions. In front of Gaia, a giant figure from the painting, you get "would you rather…?" choices, and you answer by raising your left or right hand. Each side of the choice is a different world, built around you.</p>
+
+    <h3>Beyond the Consciousness</h3>
+    <p>The third world is a solar system inside a nebula. Venus, Earth and Mars orbit the Sun at close to their real relative speeds. Open the <strong>solar calendar</strong> and you can drag through the last hundred years: one axis is the year, the other is the day. The planets move to where they really were on that date.</p>
+    <figure>
+      <div class="yt-grid two">
+      <div class="yt-item">
+        <div class="yt"><button type="button" data-yt="RqbvOsx9ucE" aria-label="Play video: Beyond the Consciousness, Part 1 · Visitor login, then into the nebula and past Earth">
+          <img src="https://i.ytimg.com/vi/RqbvOsx9ucE/hqdefault.jpg" alt="" loading="lazy" /></button></div>
+        <p>Part 1 · Visitor login, then into the nebula and past Earth</p>
+      </div>
+      <div class="yt-item">
+        <div class="yt"><button type="button" data-yt="RmBBAsd6ULQ" aria-label="Play video: Beyond the Consciousness, Part 2 · The Sun, the solar calendar and the wrist menu">
+          <img src="https://i.ytimg.com/vi/RmBBAsd6ULQ/hqdefault.jpg" alt="" loading="lazy" /></button></div>
+        <p>Part 2 · The Sun, the solar calendar and the wrist menu</p>
+      </div>
+    </div>
+      <figcaption>Beyond the Consciousness, gameplay captured in the headset.</figcaption>
+    </figure>
+    <figure>
+      <div class="pair">
+        <img src="img/tetem-btc-wrist-menu.jpg" alt="A young visitor looks at his wrist; the screen shows the wrist menu over a nebula" loading="lazy" />
+        <img src="img/tetem-wrist-menu-help.jpg" alt="The artist guides a young visitor who is opening the wrist menu" loading="lazy" />
+      </div>
+      <figcaption>The wrist menu: look at the back of your wrist and it opens. In October it was the most common complaint; for Tetem it follows the real wrist.</figcaption>
+    </figure>
+
+    <h2>Day one: five problems, one night</h2>
+    <p>About twenty people tried it on the first day, and the reactions were very positive. But watching them closely turned up five problems. I fixed all five that evening and the next morning, before doors opened on day two.</p>
+    <ul class="fixes">
+      <li><span>Nobody heard any music.</span>
+          <span>The music was wired for stereo but still set to mono output, so Unreal played silence without any error on screen. I also turned up the ambient sounds, which had been left at zero volume in the level.</span></li>
+      <li><span>The first painting picked from the Collections menu didn't change the sky.</span>
+          <span>The new painting needs about a second to load before the sky can switch. The menu now waits for it, the same way the gates already did.</span></li>
+      <li><span>"Reset position" sometimes dropped people into empty space outside the painting.</span>
+          <span>Reset now returns you to where you started. A safety net also brings you back automatically if you ever end up lost.</span></li>
+      <li><span>The wrist menu looked blurry, and its arrows sat inside the forearm, out of reach.</span>
+          <span>I moved the menu up off the arm and made the arrows bigger and easier to reach.</span></li>
+      <li><span>Some people got stuck on a tutorial step.</span>
+          <span>After five seconds, a white "Next" light appears below the instructions. Hold a fingertip on it to skip the step. It stays hidden while you fly, so outstretched arms can't press it by accident.</span></li>
+    </ul>
+    <figure class="narrow portrait">
+      <img src="img/tetem-tutorial-help.jpg" alt="The artist helps a young visitor through the hand-tracking tutorial" loading="lazy" />
+      <figcaption>Most of what I learn comes from standing next to people and watching where their hands go.</figcaption>
+    </figure>
+
+    <h2>What's next</h2>
+    <ul>
+      <li><strong>Enter by looking at the canvas.</strong> The goal is to look at the physical painting and land in its world. The headset's camera can't be used over Meta Link yet, so I've reported that to Meta and kept working on the matching side.</li>
+      <li><strong>A collector's version on Quest.</strong> A standalone build that ships with a canvas, where the painting itself unlocks its world.</li>
+      <li><strong>Richer worlds:</strong> a full soundscape in every painting, and a guide inside the paintings you can talk to.</li>
+    </ul>
+    <p>Thank you to everyone who came to Meet 2, and to Tetem for hosting. If you were there and have more thoughts, I'd love to hear them.</p>
+
+      <section class="g-subscribe" id="subscribe">
+    <h2>Follow the build</h2>
+    <p>I'll send one email when the next world, test or exhibition is announced. No spam, unsubscribe anytime.</p>
+    <form action="https://buttondown.com/api/emails/embed-subscribe/artrevolt" method="post" target="popupwindow"
+          onsubmit="window.open('https://buttondown.com/artrevolt', 'popupwindow')">
+      <label for="bd-email" style="position:absolute;left:-9999px">Email address</label>
+      <input type="email" name="email" id="bd-email" placeholder="your@email.com" required />
+      <input type="hidden" value="1" name="embed" />
+      <button type="submit" class="g-btn">Subscribe</button>
+    </form>
+    <p class="g-small">Newsletter by Buttondown · or follow via <a href="/rss.html" style="color:var(--accent-cyan)">RSS</a></p>
+  </section>
+
+
+    <div class="credits">
+      <h3>How this was made</h3>
+      <p>The paintings, the worlds, the interaction design and the testing with visitors are mine. Built in Unreal Engine 5.6 with C++ and Blueprints, for Meta Quest 3S with hand tracking over Meta Link. Parts of the C++ and the debugging were done with AI assistance (Claude), working from my design and headset tests.</p>
+    </div>
+    <p style="margin:2.5rem 0 4rem"><a href="/blog/">&larr; All posts</a></p>
+  </article>
+<script>
+  // Load the YouTube player only when someone presses play (no tracking cookies before that).
+  document.querySelectorAll('.yt button[data-yt]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.yt + '?autoplay=1&rel=0';
+      f.title = b.getAttribute('aria-label').replace('Play video: ', '');
+      f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      b.parentNode.replaceChild(f, b);
+    });
+  });
+</script>
+  <footer class="ar-footer">
+    <nav class="ar-footer-links" aria-label="More from ArtRevolt">
+      <a href="/blog/">Blog</a>
+      <a href="https://artrevolt.nl/">Studio &#8599;</a>
+      <a href="/blog/#subscribe" class="ar-footer-cta">Newsletter</a>
+    </nav>
+    <p class="ar-footer-copy">&copy; 2026 ArtRevolt · Vasil Grancharov &nbsp;·&nbsp; Enschede, Netherlands</p>
+  </footer>
+</body>
+</html>
