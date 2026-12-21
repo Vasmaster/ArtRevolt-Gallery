@@ -55,20 +55,20 @@
       <p class="g-eyebrow">// Exhibition · VR · Unreal Engine</p>
       <h1 class="g-title">Into Canvas Worlds: what 46 visitors taught me at Forward Expo</h1>
       <p class="g-lede">For three days at Forward Expo @ Tetem in Enschede, people stepped inside my acrylic paintings with no controllers, only their hands. Here is what changed since the first show, what went wrong on day one, and what I fixed overnight.</p>
-      <p class="g-meta">Vasil Grancharov · December 2026 · 7 min read</p>
+      <p class="g-meta">Vasil Grancharov · December 2026 · 9 min read</p>
     </div>
   </header>
 
   <article class="post">
     <p style="margin-top:2.5rem">Art Gallery Interactive starts with a canvas I paint by hand. I unwrap the painting into a 360° sky, then grow land, water, light and creatures inside it in Unreal Engine. You put on a headset, and you're inside the painting.</p>
     <p>From 27 to 29 November it ran at <strong>Forward Expo @ Tetem</strong>, in the Meet 2 room in Enschede, under the title <em>Into Canvas Worlds</em>. It was the second public showing. The first, on 13 October, was a good test. People loved it, but it also showed me exactly where they got stuck.</p>
-    <div class="tldr"><p><strong>In short:</strong> 46 visitors over three days, from children to adults, and three painted worlds instead of one. I rebuilt the hand controls around what October's visitors struggled with. Day one turned up five new problems. All five were fixed that night, so visitors on days two and three got a better build.</p></div>
+    <div class="tldr"><p><strong>In short:</strong> 46 visitors over three days (20, 15 and 11), from children to adults, and three painted worlds instead of one. I rebuilt the hand controls around what October's visitors struggled with. Then I fixed things between expo days, so every morning started with a better build than the day before.</p></div>
 
     <div class="stats">
-      <div class="stat"><b>46</b><span>visitors over 3 days</span></div>
+      <div class="stat"><b>46</b><span>visitors: 20 · 15 · 11 per day</span></div>
       <div class="stat"><b>3</b><span>canvas worlds</span></div>
       <div class="stat"><b>0</b><span>controllers, hands only</span></div>
-      <div class="stat"><b>5</b><span>day-one issues, fixed overnight</span></div>
+      <div class="stat"><b>3</b><span>days, a new build each morning</span></div>
     </div>
 
     <figure>
@@ -150,6 +150,7 @@
 
     <h3>Loop of Life</h3>
     <p>The second world asks questions. In front of Gaia, a giant figure from the painting, you get "would you rather…?" choices, and you answer by raising your left or right hand. Each side of the choice is a different world, built around you.</p>
+    <p>Honestly, this is the world that needs the most work. Visitors had trouble understanding what the choices meant and what they were playing for. The idea stays, but the way it plays has a lot of room to improve, and visitor feedback will lead the rework.</p>
 
     <h3>Beyond the Consciousness</h3>
     <p>The third world is a solar system inside a nebula. Venus, Earth and Mars orbit the Sun at close to their real relative speeds. Open the <strong>solar calendar</strong> and you can drag through the last hundred years: one axis is the year, the other is the day. The planets move to where they really were on that date.</p>
@@ -173,33 +174,61 @@
         <img src="img/tetem-btc-wrist-menu.jpg" alt="A young visitor looks at his wrist; the screen shows the wrist menu over a nebula" loading="lazy" />
         <img src="img/tetem-wrist-menu-help.jpg" alt="The artist guides a young visitor who is opening the wrist menu" loading="lazy" />
       </div>
-      <figcaption>The wrist menu: look at the back of your wrist and it opens. In October it was the most common complaint; for Tetem it follows the real wrist.</figcaption>
+      <figcaption>The wrist menu: look at the back of your wrist and it opens. It caused the most trouble at the expo, and the fix came on day three.</figcaption>
     </figure>
 
-    <h2>Day one: five problems, one night</h2>
-    <p>About twenty people tried it on the first day, and the reactions were very positive. But watching them closely turned up five problems. I fixed all five that evening and the next morning, before doors opened on day two.</p>
+    <h2>Three days, three better builds</h2>
+    <p>Every evening I went through what I'd seen, changed the build, and tested it again before the doors opened. Here is what visitors ran into each day and what changed.</p>
+
+    <h3>Day 1 · Friday · 20 visitors</h3>
+    <p>The reactions were very positive, people were fascinated. They also surfaced five problems, and I fixed four of them that same evening.</p>
     <ul class="fixes">
-      <li><span>Nobody heard any music.</span>
-          <span>The music was wired for stereo but still set to mono output, so Unreal played silence without any error on screen. I also turned up the ambient sounds, which had been left at zero volume in the level.</span></li>
-      <li><span>The first painting picked from the Collections menu didn't change the sky.</span>
-          <span>The new painting needs about a second to load before the sky can switch. The menu now waits for it, the same way the gates already did.</span></li>
-      <li><span>"Reset position" sometimes dropped people into empty space outside the painting.</span>
-          <span>Reset now returns you to where you started. A safety net also brings you back automatically if you ever end up lost.</span></li>
-      <li><span>The wrist menu looked blurry, and its arrows sat inside the forearm, out of reach.</span>
-          <span>I moved the menu up off the arm and made the arrows bigger and easier to reach.</span></li>
-      <li><span>Some people got stuck on a tutorial step.</span>
-          <span>After five seconds, a white "Next" light appears below the instructions. Hold a fingertip on it to skip the step. It stays hidden while you fly, so outstretched arms can't press it by accident.</span></li>
+      <li><span>Some visitors couldn't complete a tutorial step and had no way forward.</span>
+          <span>After a few seconds, a white "Next" light now appears in every step after the arm-length choice. Hold a fingertip on it to skip the step. After a test the next morning, I moved it just below the instructions and hid it while you fly, so outstretched arms can't press it by accident.</span></li>
+      <li><span>The first painting picked from the Collections menu appeared, but the 360° sky only changed on the second pick.</span>
+          <span>The new painting needs about a second to get ready. The switch now waits for it. Confirmed on the headset.</span></li>
+      <li><span>The wrist menu looked blurry, and for some people its arrows sat inside their own forearm, out of reach.</span>
+          <span>The menu now sits higher and further from the arm, with bigger arrows placed higher up. The blur comes from the headset rendering at a lower resolution to keep the frame rate up, so that stayed.</span></li>
+      <li><span>Getting stuck in a collision could drop people into empty space, and "Reset position" sent them out of bounds in two of the worlds.</span>
+          <span>Reset now brings you back to where you started in that world. A safety net also returns you automatically if you ever end up in the void.</span></li>
+      <li><span>No sound at all, apart from the short effect when a world opens.</span>
+          <span>Not solved that evening. See day two.</span></li>
+    </ul>
+
+    <h3>Day 2 · Saturday · 15 visitors</h3>
+    <ul class="fixes">
+      <li><span>The silence from day one.</span>
+          <span>Lubo's soundtrack had a hidden setting mismatch: it was wired for stereo but set to mono output. So it played silence while reporting that it was playing, in the editor too, which made it easy to miss. Fixed in the morning, and the music played in every world.</span></li>
+      <li><span>The worlds needed more life in their sound.</span>
+          <span>I turned on the ambient sounds in Worlds of Color. The forest world got a forest ambience, and the solar system got a new, soft, synthesized space hum.</span></li>
+      <li><span>Then Worlds of Color became too noisy. Wind, birds, fire, lava and underwater sounds all played at once and buried the music.</span>
+          <span>Now each painting has one main soundscape that crossfades when the painting changes: forest sounds for the forest paintings, lava for the lava paintings, a calm hum for Desert and Stars, and underwater sounds for Drip. The music stays recognizable on top.</span></li>
+    </ul>
+
+    <h3>Day 3 · Sunday · 11 visitors</h3>
+    <ul class="fixes">
+      <li><span>The wrist menu jittered. This was the biggest issue of the whole expo. When visitors looked at their wrist and reached over with the other hand, the hand carrying the menu often lost tracking or wobbled wildly. The menu jumped around and switched itself off. It happened to almost every visitor, but rarely in my own tests.</span>
+          <span>I designed a <strong>"Pop out"</strong> button that detaches the menu from the wrist. It then floats as a steady panel at arm's length in front of you, and either hand can use it. A red "X" closes it, and looking at your wrist opens it again next time. Tested on day three, it solved the problem.</span></li>
+      <li><span>In the solar system, switching the UV effect (the prayer gesture) on and off again left faint glowing outlines bleeding over the black starry sky.</span>
+          <span>The UV effect itself was fully off, but "turning off" had switched on a different outline effect that this world never uses. Turning UV off now restores the world's exact original look.</span></li>
     </ul>
     <figure class="narrow portrait">
       <img src="img/tetem-tutorial-help.jpg" alt="The artist helps a young visitor through the hand-tracking tutorial" loading="lazy" />
       <figcaption>Most of what I learn comes from standing next to people and watching where their hands go.</figcaption>
     </figure>
 
+    <h2>What I took away</h2>
+    <ul>
+      <li><strong>My own tests are not enough.</strong> What worked for me didn't always hold up with twenty different people. Hand sizes, arm lengths and the way people hold their hands change everything.</li>
+      <li><strong>Small, fast iterations pay off.</strong> Being able to adjust between expo days turned each day's feedback into a better next day.</li>
+    </ul>
+
     <h2>What's next</h2>
     <ul>
       <li><strong>Enter by looking at the canvas.</strong> The goal is to look at the physical painting and land in its world. The headset's camera can't be used over Meta Link yet, so I've reported that to Meta and kept working on the matching side.</li>
       <li><strong>A collector's version on Quest.</strong> A standalone build that ships with a canvas, where the painting itself unlocks its world.</li>
-      <li><strong>Richer worlds:</strong> a full soundscape in every painting, and a guide inside the paintings you can talk to.</li>
+      <li><strong>A clearer Loop of Life,</strong> reworked around what visitors found confusing.</li>
+      <li><strong>A guide inside the paintings</strong> you can talk to.</li>
     </ul>
     <p>Thank you to everyone who came to Meet 2, and to Tetem for hosting. If you were there and have more thoughts, I'd love to hear them.</p>
 
@@ -219,7 +248,8 @@
 
     <div class="credits">
       <h3>How this was made</h3>
-      <p>The paintings, the worlds, the interaction design and the testing with visitors are mine. Built in Unreal Engine 5.6 with C++ and Blueprints, for Meta Quest 3S with hand tracking over Meta Link. Parts of the C++ and the debugging were done with AI assistance (Claude), working from my design and headset tests.</p>
+      <p>The paintings, the worlds, the interaction design and the testing with visitors are mine. Built in Unreal Engine 5.6 with C++ and Blueprints, for Meta Quest 3S with hand tracking over Meta Link. </p>
+      <p>Built together with Claude. Claude wrote much of the C++, tracked down bugs from my logs, and helped plan each fix between expo days, working from my design and my headset tests. This project wouldn't be where it is without that collaboration.</p>
     </div>
     <p style="margin:2.5rem 0 4rem"><a href="/blog/">&larr; All posts</a></p>
   </article>
